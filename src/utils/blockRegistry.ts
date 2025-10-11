@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from "axios";
 
 export interface BlockRegistryEntry {
   blockId: string;
@@ -28,7 +28,7 @@ class BlockRegistryManager {
   public lastFetched: number = 0;
   public cacheDuration: number = 5 * 60 * 1000; // 5 minutes
 
-  constructor(serverUrl: string = 'https://api.v2.mext.app') {
+  constructor(serverUrl: string = "https://api.mexty.ai") {
     this.serverUrl = serverUrl;
   }
 
@@ -39,19 +39,26 @@ class BlockRegistryManager {
   /**
    * Fetch the latest registry from server
    */
-  async fetchRegistry(): Promise<{ registry: BlockRegistry; authorRegistry: AuthorNamespaceRegistry }> {
+  async fetchRegistry(): Promise<{
+    registry: BlockRegistry;
+    authorRegistry: AuthorNamespaceRegistry;
+  }> {
     try {
-      console.log('🔄 Fetching block registry from server...');
+      console.log("🔄 Fetching block registry from server...");
       const response = await axios.get(`${this.serverUrl}/api/blocks/registry`);
-      
+
       this.registry = response.data.registry || {};
       this.authorRegistry = response.data.authorRegistry || {};
       this.lastFetched = Date.now();
-      
-      console.log(`✅ Block registry loaded with ${Object.keys(this.registry).length} components and ${Object.keys(this.authorRegistry).length} authors`);
+
+      console.log(
+        `✅ Block registry loaded with ${
+          Object.keys(this.registry).length
+        } components and ${Object.keys(this.authorRegistry).length} authors`
+      );
       return { registry: this.registry, authorRegistry: this.authorRegistry };
     } catch (error: any) {
-      console.error('❌ Failed to fetch block registry:', error.message);
+      console.error("❌ Failed to fetch block registry:", error.message);
       // Return cached registry if available
       return { registry: this.registry, authorRegistry: this.authorRegistry };
     }
@@ -62,12 +69,15 @@ class BlockRegistryManager {
    */
   async getRegistry(): Promise<BlockRegistry> {
     const now = Date.now();
-    
+
     // Fetch if cache is stale or empty
-    if (now - this.lastFetched > this.cacheDuration || Object.keys(this.registry).length === 0) {
+    if (
+      now - this.lastFetched > this.cacheDuration ||
+      Object.keys(this.registry).length === 0
+    ) {
       await this.fetchRegistry();
     }
-    
+
     return this.registry;
   }
 
@@ -76,12 +86,15 @@ class BlockRegistryManager {
    */
   async getAuthorRegistry(): Promise<AuthorNamespaceRegistry> {
     const now = Date.now();
-    
+
     // Fetch if cache is stale or empty
-    if (now - this.lastFetched > this.cacheDuration || Object.keys(this.authorRegistry).length === 0) {
+    if (
+      now - this.lastFetched > this.cacheDuration ||
+      Object.keys(this.authorRegistry).length === 0
+    ) {
       await this.fetchRegistry();
     }
-    
+
     return this.authorRegistry;
   }
 
@@ -97,7 +110,10 @@ class BlockRegistryManager {
   /**
    * Get block ID for an author's component
    */
-  async getAuthorBlockId(author: string, componentName: string): Promise<string | null> {
+  async getAuthorBlockId(
+    author: string,
+    componentName: string
+  ): Promise<string | null> {
     const authorRegistry = await this.getAuthorRegistry();
     const entry = authorRegistry[author]?.[componentName];
     return entry ? entry.blockId : null;
@@ -114,7 +130,9 @@ class BlockRegistryManager {
   /**
    * Get component info (global namespace)
    */
-  async getComponentInfo(componentName: string): Promise<BlockRegistryEntry | null> {
+  async getComponentInfo(
+    componentName: string
+  ): Promise<BlockRegistryEntry | null> {
     const registry = await this.getRegistry();
     return registry[componentName] || null;
   }
@@ -122,7 +140,10 @@ class BlockRegistryManager {
   /**
    * Get author's component info
    */
-  async getAuthorComponentInfo(author: string, componentName: string): Promise<BlockRegistryEntry | null> {
+  async getAuthorComponentInfo(
+    author: string,
+    componentName: string
+  ): Promise<BlockRegistryEntry | null> {
     const authorRegistry = await this.getAuthorRegistry();
     return authorRegistry[author]?.[componentName] || null;
   }
@@ -130,7 +151,9 @@ class BlockRegistryManager {
   /**
    * Get all components for an author
    */
-  async getAuthorComponents(author: string): Promise<{ [componentName: string]: BlockRegistryEntry } | null> {
+  async getAuthorComponents(
+    author: string
+  ): Promise<{ [componentName: string]: BlockRegistryEntry } | null> {
     const authorRegistry = await this.getAuthorRegistry();
     return authorRegistry[author] || null;
   }
@@ -197,6 +220,6 @@ export function createRegistryEntry(
     description,
     version: options.version,
     tags: options.tags,
-    lastUpdated: new Date().toISOString()
+    lastUpdated: new Date().toISOString(),
   };
-} 
+}
